@@ -1,6 +1,7 @@
 import { Slot } from "expo-router";
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { supabase } from "../supabase";
 
 export default function RootLayout() {
   const [authReady, setAuthReady] = useState(false);
@@ -11,5 +12,9 @@ export default function RootLayout() {
     });
   }, []);
 
-  return <Slot />;
+  return (
+    <SafeAreaProvider>
+      <Slot />
+    </SafeAreaProvider>
+  );
 }

@@ -7,11 +7,9 @@ import "react-native-url-polyfill/auto";
 const env = Constants?.expoConfig?.extra || {};
 const supabaseUrl =
   process.env.EXPO_PUBLIC_SUPABASE_URL ?? env.EXPO_PUBLIC_SUPABASE_URL;
-console.log("Supabase URL: ", supabaseUrl);
 const supabaseKey =
   process.env.EXPO_PUBLIC_SUPABASE_PUBLISH_KEY ??
   env.EXPO_PUBLIC_SUPABASE_PUBLISH_KEY;
-console.log("Supabase Key: ", !!supabaseKey);
 
 if (!supabaseUrl) {
   throw new Error(

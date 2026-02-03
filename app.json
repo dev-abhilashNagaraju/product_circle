@@ -2,6 +2,7 @@
   "expo": {
     "name": "product_circle",
     "slug": "product_circle",
+    "owner": "abhilashnagaraju",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -22,7 +23,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
