@@ -10,9 +10,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
+      "bundleIdentifier": "com.abhilashnagaraju.productcircle",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.abhilashnagaraju.productcircle",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

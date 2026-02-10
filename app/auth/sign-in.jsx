@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { supabase } from "../../supabase";
 
@@ -26,7 +26,7 @@ export default function SignIn() {
 
     if (!error) {
       alert("Welcome to ProductCircle!");
-      router.replace("/(tabs)/groups");
+      router.replace("/(tabs)/group");
     } else {
       alert("Invalid OTP: " + error.message);
     }

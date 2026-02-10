@@ -16,7 +16,8 @@ export default function Home() {
         const { data, error } = await supabase.auth.getSession();
         const session = data?.session;
         if (mounted && session?.user) {
-          router.replace("/auth/groups");
+          // navigate to the tabs group screen in the (tabs) group
+          router.replace("/(tabs)/group");
         } else {
           router.replace("/auth/sign-up");
         }
