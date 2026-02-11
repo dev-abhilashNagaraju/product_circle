@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -8,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { supabase } from "../../supabase";
+import { supabase } from "../../../supabase";
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
@@ -19,9 +20,13 @@ export default function Groups() {
   }, []);
 
   const fetchGroups = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     const { data } = await supabase
       .from("groups")
       .select("*")
+      .eq("creator_id", user?.id)
       .order("created_at", { ascending: false });
     setGroups(data || []);
   };
@@ -45,6 +50,23 @@ export default function Groups() {
     }
   };
 
+  const renderGroup = ({ item }) => (
+    <TouchableOpacity onPress={() => renderGroupDetail(item)}>
+      <View style={styles.groupCard}>
+        <Text style={styles.groupName}>{item.name}</Text>
+        <Text style={styles.groupMembers}>
+          {item.members?.length || 0} members •{" "}
+          {new Date(item.created_at).toLocaleDateString()}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const renderGroupDetail = (group) => {
+    //Alert.alert(group.name, `Members: ${group.members?.length || 0}`);
+    router.push(`/(tabs)/groups/groupdetail?id=${group.id}`);
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Your Groups</Text>
@@ -65,15 +87,7 @@ export default function Groups() {
       <FlatList
         data={groups}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.groupCard}>
-            <Text style={styles.groupName}>{item.name}</Text>
-            <Text style={styles.groupMembers}>
-              {item.members?.length || 0} members •{" "}
-              {new Date(item.created_at).toLocaleDateString()}
-            </Text>
-          </View>
-        )}
+        renderItem={renderGroup}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Create your first squad!</Text>
         }

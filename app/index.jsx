@@ -17,7 +17,7 @@ export default function Home() {
         const session = data?.session;
         if (mounted && session?.user) {
           // navigate to the tabs group screen in the (tabs) group
-          router.replace("/(tabs)/group");
+          router.replace("/(tabs)/groups/group");
         } else {
           router.replace("/auth/sign-up");
         }

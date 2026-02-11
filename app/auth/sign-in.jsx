@@ -26,7 +26,7 @@ export default function SignIn() {
 
     if (!error) {
       alert("Welcome to ProductCircle!");
-      router.replace("/(tabs)/group");
+      router.replace("/(tabs)/groups/group");
     } else {
       alert("Invalid OTP: " + error.message);
     }
