@@ -137,7 +137,7 @@ export default function GroupDetail() {
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                router.push(`/add-member?groupId=${id}`);
+                router.push(`/groups/add-member?groupId=${id}`);
                 setShowMenu(false);
               }}
               style={{ padding: 16 }}
