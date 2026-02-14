@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { supabase } from "../../supabase";
 
@@ -18,6 +18,11 @@ export default function SignUp() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
       phone: `+91${phone}`,
+      options: {
+        data: {
+          phone: `+91${phone}`,
+        },
+      },
     });
     setLoading(false);
     if (!error) {

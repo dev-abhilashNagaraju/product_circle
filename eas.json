@@ -1,7 +1,17 @@
 {
   "build": {
     "development": {
-      "developmentClient": true,
+      "developmentClient": false,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+      // ,
+      // "ios": {
+      //   "simulator": false   // For IOS - Need APPLE ID and other details to set up, so skipping for now->$99
+      // }
+    },
+    "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"

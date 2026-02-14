@@ -11,7 +11,10 @@
     "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "com.abhilashnagaraju.productcircle",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.abhilashnagaraju.productcircle",
@@ -49,7 +52,11 @@
     },
     "extra": {
       "EXPO_PUBLIC_SUPABASE_URL": "",
-      "EXPO_PUBLIC_SUPABASE_PUBLISH_KEY": ""
+      "EXPO_PUBLIC_SUPABASE_PUBLISH_KEY": "",
+      "router": {},
+      "eas": {
+        "projectId": "da00f449-6fd1-4ae3-a649-1e92ff67cebb"
+      }
     }
   }
 }

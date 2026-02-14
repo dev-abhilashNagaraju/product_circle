@@ -137,7 +137,7 @@ export default function GroupDetail() {
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                router.push(`/groups/add-member?groupId=${id}`);
+                router.push(`/groups/join-group?id=${id}&from=groupdetail`);
                 setShowMenu(false);
               }}
               style={{ padding: 16 }}
@@ -146,6 +146,19 @@ export default function GroupDetail() {
                 style={{ fontSize: 16, color: "#10b981", fontWeight: "600" }}
               >
                 Add Member
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                router.push(`/auth/logout`);
+                setShowMenu(false);
+              }}
+              style={{ padding: 16 }}
+            >
+              <Text
+                style={{ fontSize: 16, color: "#10b981", fontWeight: "600" }}
+              >
+                Logout
               </Text>
             </TouchableOpacity>
           </View>

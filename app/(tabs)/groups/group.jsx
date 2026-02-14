@@ -13,10 +13,12 @@ import { supabase } from "../../../supabase";
 
 export default function Groups() {
   const [groups, setGroups] = useState([]);
+  const [preMadeGroups, setPreMadeGroups] = useState([]);
   const [groupName, setGroupName] = useState("");
 
   useEffect(() => {
     fetchGroups();
+    fetchPreMadeGroups();
   }, []);
 
   const fetchGroups = async () => {
@@ -25,10 +27,20 @@ export default function Groups() {
     } = await supabase.auth.getUser();
     const { data } = await supabase
       .from("groups")
-      .select("*")
+      .select("*") // Add member count
       .eq("creator_id", user?.id)
       .order("created_at", { ascending: false });
     setGroups(data || []);
+  };
+
+  const fetchPreMadeGroups = async () => {
+    const { data } = await supabase
+      .from("groups")
+      .select("id, name, creator_id, category")
+      .eq("public_join", true)
+      .limit(5)
+      .order("members", { ascending: false });
+    setPreMadeGroups(data || []);
   };
 
   const createGroup = async () => {
@@ -37,14 +49,17 @@ export default function Groups() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const { error } = await supabase
-      .from("groups")
-      .insert({ creator_id: user.id, name: groupName.trim() });
+
+    const { error } = await supabase.from("groups").insert({
+      creator_id: user.id,
+      name: groupName.trim(),
+      public_join: false, // Private by default
+    });
 
     if (!error) {
       setGroupName("");
       fetchGroups();
-      Alert.alert("🎉 Success", `${groupName} created! You\'re admin!`);
+      Alert.alert("🎉 Success", `${groupName} created! You're admin!`);
     } else {
       Alert.alert("Error", error.message);
     }
@@ -67,11 +82,37 @@ export default function Groups() {
     router.push(`/(tabs)/groups/groupdetail?id=${group.id}`);
   };
 
+  const joinGroup = (group) => {
+    router.push(`/(tabs)/groups/join-group?id=${group.id}&from=preMadeGroups`);
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Your Groups</Text>
-      <Text style={styles.subtitle}>{groups.length} squads</Text>
-
+      {/* NEW: Pre-made groups section */}
+      <Text style={styles.sectionTitle}>Quick Join</Text>
+      <View style={styles.quickJoinContainer}>
+        <FlatList
+          data={preMadeGroups}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.preMadeCard}
+              onPress={() => joinGroup(item)}
+            >
+              <Text style={styles.preMadeTitle}>{item.name}</Text>
+              <Text style={styles.preMadeMembers}>
+                {item.members?.count || 0} members
+              </Text>
+            </TouchableOpacity>
+          )}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>No popular squads yet</Text>
+          }
+          contentContainerStyle={styles.quickJoinContent}
+        />
+      </View>
+      <Text style={styles.sectionTitle}>Create New</Text>
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.input}
@@ -84,6 +125,7 @@ export default function Groups() {
         </TouchableOpacity>
       </View>
 
+      <Text style={styles.sectionTitle}>Your Squads ({groups.length})</Text>
       <FlatList
         data={groups}
         keyExtractor={(item) => item.id}
@@ -98,6 +140,8 @@ export default function Groups() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#F8F9FA" },
+  quickJoinContainer: { height: 200, marginBottom: 14, overflow: "scroll" },
+  quickJoinContent: { marginBottom: 5 },
   title: {
     fontSize: 28,
     fontWeight: "bold",
@@ -145,5 +189,33 @@ const styles = StyleSheet.create({
     color: "#999",
     textAlign: "center",
     marginTop: 40,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#00BCD4",
+    marginTop: 20,
+    marginBottom: 10,
+  },
+  preMadeCard: {
+    backgroundColor: "white",
+    padding: 16,
+    borderRadius: 12,
+    marginRight: 12,
+    minWidth: 140,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  preMadeTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333",
+  },
+  preMadeMembers: {
+    fontSize: 12,
+    color: "#666",
+    marginTop: 4,
   },
 });
