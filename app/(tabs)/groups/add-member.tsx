@@ -11,9 +11,16 @@ export default function AddMember() {
   const sendInvite = async () => {
     setLoading(true);
 
-    const { error } = await supabase.functions.invoke("send-sms-invite", {
-      body: { phone, group_id: groupId },
+    const { data, error } = await supabase.functions.invoke("send-sms-invite", {
+      body: {
+        phone: phone.startsWith("+91")
+          ? phone
+          : `+91${phone.replace(/\D/g, "")}`,
+        inviterName: "Abhilash",
+        groupId: groupId,
+      },
     });
+
     setLoading(false);
     if (!error) {
       Alert.alert("Invite sent", "Check your SMS for the invite link!");
