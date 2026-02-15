@@ -1,16 +1,25 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { supabase } from "../../../supabase";
+import ReviewCard from "../groups/ReviewCard";
 
 export default function GroupDetail() {
   const { id } = useLocalSearchParams();
   const [showMenu, setShowMenu] = useState(false);
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     fetchGroupDetail();
+    fetchReviews();
   }, [id]);
 
   const fetchGroupDetail = async () => {
@@ -25,6 +34,21 @@ export default function GroupDetail() {
       console.error("Error fetching group:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchReviews = async () => {
+    const { data, error } = await supabase
+      .from("reviews")
+      .select("*")
+      .eq("group_id", id)
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    if (error) {
+      console.error("Error fetching reviews:", error);
+    } else {
+      setReviews(data || []);
     }
   };
 
@@ -120,7 +144,7 @@ export default function GroupDetail() {
           >
             <TouchableOpacity
               onPress={() => {
-                router.push(`/review?groupId=${id}`);
+                router.push(`/groups/new-review?id=${id}`);
                 setShowMenu(false);
               }}
               style={{
@@ -165,66 +189,104 @@ export default function GroupDetail() {
         )}
 
         {/* Group Details Card */}
-        <View
-          style={{
-            backgroundColor: "white",
-            borderRadius: 12,
-            padding: 20,
-            marginBottom: 24,
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 3.84,
-            elevation: 3,
-          }}
-        >
+        <View style={styles.container}>
           <TouchableOpacity onPress={() => setShowMenu(false)}>
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ fontSize: 12, color: "#888", fontWeight: "600" }}>
-                GROUP NAME
-              </Text>
-              <Text
-                style={{
-                  fontSize: 18,
-                  fontWeight: "bold",
-                  color: "#333",
-                  marginTop: 4,
-                }}
-              >
-                {group?.name || "N/A"}
-              </Text>
+              <Text style={styles.groupName}>GROUP NAME</Text>
+              <Text style={styles.groupNameText}>{group?.name || "N/A"}</Text>
             </View>
 
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ fontSize: 12, color: "#888", fontWeight: "600" }}>
-                CREATED ON
-              </Text>
-              <Text style={{ fontSize: 16, color: "#333", marginTop: 4 }}>
+              <Text style={styles.createdOn}>CREATED ON</Text>
+              <Text style={styles.createdOnValue}>
                 {formatDate(group?.created_at)}
               </Text>
             </View>
 
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-              }}
-            >
+            <View style={styles.membersContainer}>
               <View>
-                <Text
-                  style={{ fontSize: 12, color: "#888", fontWeight: "600" }}
-                >
-                  MEMBERS
-                </Text>
-                <Text style={{ fontSize: 16, color: "#333", marginTop: 4 }}>
+                <Text style={styles.membersLabel}>MEMBERS</Text>
+                <Text style={styles.membersValue}>
                   {group?.members?.length || 0} members
                 </Text>
               </View>
             </View>
           </TouchableOpacity>
         </View>
+        <View>
+          <FlatList
+            data={reviews}
+            renderItem={({ item }) => <ReviewCard review={item} />}
+            keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+              <Text style={styles.feedTitle}>Recent Reviews</Text>
+            }
+            ListFooterComponent={
+              <View style={styles.footerSpacer}>
+                <TouchableOpacity
+                  onPress={() => router.push(`/groups/new-review?id=${id}`)}
+                  style={styles.newReviewButton}
+                >
+                  <Text style={styles.newReviewButtonText}> New Review </Text>
+                </TouchableOpacity>
+              </View>
+            }
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 3,
+  },
+  groupName: { fontSize: 12, color: "#888", fontWeight: "600" },
+  groupNameText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
+    marginTop: 4,
+  },
+  createdOn: { fontSize: 12, color: "#888", fontWeight: "600" },
+  createdOnValue: { fontSize: 16, color: "#333", marginTop: 4 },
+  membersContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
+  membersLabel: { fontSize: 12, color: "#888", fontWeight: "600" },
+  membersValue: { fontSize: 16, color: "#333", marginTop: 4 },
+  feedTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#10b981",
+    marginBottom: 12,
+  },
+  footerSpacer: {
+    paddingVertical: 200,
+    alignItems: "center",
+  },
+  newReviewButton: {
+    backgroundColor: "#10B981",
+    padding: 18,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  newReviewButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+});
