@@ -17,20 +17,44 @@ export default function SignIn() {
 
   const verifyOTP = async () => {
     setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       phone: `+91${phone}`,
       token: otp,
       type: "sms",
     });
     setLoading(false);
 
-    if (!error) {
-      alert("Welcome to ProductCircle!");
-      router.replace("/(tabs)/groups/group");
-    } else {
-      alert("Invalid OTP: " + error.message);
+    if (data.user) {
+      //Manual joining of groups if user is signing in for the first time using OTP
+      const { data: invite } = await supabase
+        .from("group_invites")
+        .select("*")
+        .eq("phone", phone)
+        .eq("used", false)
+        .single();
+
+      if (invite) {
+        await supabase.from("group_members").upsert({
+          group_id: invite.group_id,
+          user_id: data.user.id,
+          role: "member",
+        });
+        await supabase
+          .from("group_invites")
+          .update({ used: true })
+          .eq("id", invite.id);
+      }
     }
+    alert("Welcome to ProductCircle!");
+    router.replace("/(tabs)/groups/group");
   };
+
+  if (!error) {
+    alert("Welcome to ProductCircle!");
+    router.replace("/(tabs)/groups/group");
+  } else {
+    alert("Invalid OTP: " + error.message);
+  }
 
   return (
     <View style={styles.container}>
