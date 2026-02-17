@@ -17,44 +17,65 @@ export default function SignIn() {
 
   const verifyOTP = async () => {
     setLoading(true);
-    const { data, error } = await supabase.auth.verifyOtp({
+
+    //Verify OTP
+    const { error } = await supabase.auth.verifyOtp({
       phone: `+91${phone}`,
       token: otp,
       type: "sms",
     });
-    setLoading(false);
 
-    if (data.user) {
-      //Manual joining of groups if user is signing in for the first time using OTP
-      const { data: invite } = await supabase
-        .from("group_invites")
-        .select("*")
-        .eq("phone", phone)
-        .eq("used", false)
-        .single();
+    if (error) {
+      alert("Invalid OTP: " + error.message);
+      setLoading(false);
+      return;
+    }
 
-      if (invite) {
-        await supabase.from("group_members").upsert({
-          group_id: invite.group_id,
-          user_id: data.user.id,
-          role: "member",
-        });
-        await supabase
-          .from("group_invites")
-          .update({ used: true })
-          .eq("id", invite.id);
+    //get auth user
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    // create profile with user id
+    if (user) {
+      const { error } = await supabase.from("profiles").insert({
+        user_id: user?.id,
+        name: "Anonymous",
+        phone: `+91${phone}`, // Private by default
+      });
+
+      if (!error) {
+        console.log("Profile created!");
+      } else {
+        alert("Error creating profile: " + error.message);
+        return;
       }
+    }
+
+    console.log("User profile:", `+91${phone}`);
+
+    const { data } = await supabase
+      .from("group_invites")
+      .select("*")
+      .eq("phone", `+91${phone}`)
+      .eq("used", false)
+      .single();
+
+    if (data) {
+      // console.log("Adding user to group:", data?.group_id, user?.id);
+      await supabase.rpc("append_group_member", {
+        group_id: data?.group_id,
+        member_id: user?.id,
+      });
+
+      await supabase
+        .from("group_invites")
+        .update({ used: true })
+        .eq("id", data.id);
     }
     alert("Welcome to ProductCircle!");
     router.replace("/(tabs)/groups/group");
   };
-
-  if (!error) {
-    alert("Welcome to ProductCircle!");
-    router.replace("/(tabs)/groups/group");
-  } else {
-    alert("Invalid OTP: " + error.message);
-  }
 
   return (
     <View style={styles.container}>

@@ -19,9 +19,7 @@ export default function SignUp() {
     const { error } = await supabase.auth.signInWithOtp({
       phone: `+91${phone}`,
       options: {
-        data: {
-          phone: `+91${phone}`,
-        },
+        channel: "sms",
       },
     });
     setLoading(false);

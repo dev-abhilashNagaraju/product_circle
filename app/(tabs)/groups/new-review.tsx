@@ -32,6 +32,38 @@ export default function NewReview() {
 
   const categories = ["Makeup", "Skincare", "Haircare", "Fragrance", "Other"];
 
+  //TODO: Add edit review functionality
+
+  // useEffect(() => {
+  //   if (reviewId) {
+  //     fetchReview();
+  //   }
+  // }, [reviewId]);
+
+  // const fetchReview = async () => {
+  //   const { data, error } = await supabase
+  //     .from("reviews")
+  //     .select("*")
+  //     .eq("id", reviewId)
+  //     .single();
+
+  //   if (error) {
+  //     console.error("Error fetching review:", error);
+  //   } else {
+  //     console.log("Review data is owner :", isOwner);
+  //     // Pre-fill form with existing review data
+  //     setProductName(data?.product_name || "");
+  //     setCategory(data?.category || "Makeup");
+  //     setImage(data?.image_url || null);
+  //     setPackagingRating(data?.packaging_rating || 0);
+  //     setResultsRating(data?.results_rating || 0);
+  //     setValueRating(data?.value_rating || 0);
+  //     setSideEffectsRating(data?.side_effects_rating || 0);
+  //     setReviewText(data?.review_text || "");
+  //     setAffiliateLink(data?.affiliate_link || "");
+  //   }
+  // };
+
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: "images",

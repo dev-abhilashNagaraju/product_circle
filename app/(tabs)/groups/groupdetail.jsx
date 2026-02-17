@@ -61,6 +61,21 @@ export default function GroupDetail() {
     });
   };
 
+  //ToDO: Add review detail screen and navigate to it on review press. Pass review id as param and fetch review details in that screen. If user is owner of review, show edit option in that screen.
+  // const handleReviewPress = async (review) => {
+  //   const {
+  //     data: { user },
+  //   } = await supabase.auth.getUser();
+  //   if (review.user_id === user?.id) {
+  //     console.log("Navigating to review edit screen for review:", review.id);
+  //     router.push(
+  //       `/groups/new-review?id=${id}&reviewId=${review.id}&isOwner=true`,
+  //     );
+  //   } else {
+  //     router.push(`/groups/new-review?id=${id}&reviewId=${review.id}&other=othersReview`);
+  //   }
+  // };
+
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
@@ -216,7 +231,11 @@ export default function GroupDetail() {
         <View>
           <FlatList
             data={reviews}
-            renderItem={({ item }) => <ReviewCard review={item} />}
+            renderItem={({ item }) => (
+              // <TouchableOpacity onPress={() => handleReviewPress(item)}>
+              <ReviewCard review={item} />
+              // </TouchableOpacity>
+            )}
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
               <Text style={styles.feedTitle}>Recent Reviews</Text>
